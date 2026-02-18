@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure Payment API</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0f0f1a;
+            color: #e0e0e0;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            padding: 20px 30px;
+            border-bottom: 1px solid #2a2a4a;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .header h1 {
+            font-size: 1.4rem;
+            font-weight: 700;
+            background: linear-gradient(90deg, #00d2ff, #7b2ff7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header .status {
+            font-size: 0.8rem;
+            color: #4ade80;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .header .status::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background: #4ade80;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.4;
+            }
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 24px;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            background: #1a1a2e;
+            border: 1px solid #2a2a4a;
+            border-radius: 8px;
+            color: #888;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .tab:hover {
+            border-color: #7b2ff7;
+            color: #ccc;
+        }
+
+        .tab.active {
+            background: #7b2ff7;
+            border-color: #7b2ff7;
+            color: #fff;
+        }
+
+        .panel {
+            display: none;
+            background: #1a1a2e;
+            border: 1px solid #2a2a4a;
+            border-radius: 12px;
+            padding: 30px;
+        }
+
+        .panel.active {
+            display: block;
+        }
+
+        .panel h2 {
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+            color: #fff;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.8rem;
+            color: #888;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 14px;
+            background: #0f0f1a;
+            border: 1px solid #2a2a4a;
+            border-radius: 8px;
+            color: #e0e0e0;
+            font-size: 0.95rem;
+            font-family: 'Inter', sans-serif;
+            transition: border-color 0.2s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #7b2ff7;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: 'Inter', sans-serif;
+            margin-top: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #7b2ff7, #00d2ff);
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 20px rgba(123, 47, 247, 0.4);
+        }
+
+        .btn-secondary {
+            background: #2a2a4a;
+            color: #ccc;
+        }
+
+        .btn-secondary:hover {
+            background: #3a3a5a;
+        }
+
+        .response-box {
+            margin-top: 20px;
+            padding: 16px;
+            background: #0a0a15;
+            border: 1px solid #2a2a4a;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85rem;
+            color: #4ade80;
+            white-space: pre-wrap;
+            max-height: 300px;
+            overflow-y: auto;
+            display: none;
+        }
+
+        .response-box.error {
+            color: #f87171;
+        }
+
+        .response-box.show {
+            display: block;
+        }
+
+        .token-display {
+            margin-top: 16px;
+            padding: 12px;
+            background: #0a0a15;
+            border: 1px solid #4ade80;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            color: #4ade80;
+            word-break: break-all;
+            display: none;
+        }
+
+        .token-display.show {
+            display: block;
+        }
+
+        .token-display .label {
+            font-size: 0.7rem;
+            color: #888;
+            margin-bottom: 4px;
+            text-transform: uppercase;
+        }
+
+        .tx-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 16px;
+            background: #0f0f1a;
+            border: 1px solid #2a2a4a;
+            border-radius: 8px;
+            margin-bottom: 8px;
+        }
+
+        .tx-item .tx-amount {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #00d2ff;
+        }
+
+        .tx-item .tx-details {
+            font-size: 0.8rem;
+            color: #888;
+        }
+
+        .tx-item .tx-status {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            background: rgba(74, 222, 128, 0.15);
+            color: #4ade80;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #555;
+        }
+
+        .row {
+            display: flex;
+            gap: 12px;
+        }
+
+        .row .form-group {
+            flex: 1;
+        }
+
+        .transactions-list {
+            margin-top: 16px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="header">
+        <h1>🔒 Secure Payment API</h1>
+        <div class="status">Server Connected</div>
+    </div>
+
+    <div class="container">
+        <div class="tabs">
+            <div class="tab active" data-tab="register">Register</div>
+            <div class="tab" data-tab="login">Login</div>
+            <div class="tab" data-tab="payment">Payment</div>
+            <div class="tab" data-tab="history">Transactions</div>
+        </div>
+
+        <!-- Register -->
+        <div id="register" class="panel active">
+            <h2>Create Account</h2>
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" id="reg-email" placeholder="you@example.com">
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="reg-password" placeholder="Min 6 characters">
+            </div>
+            <button class="btn btn-primary" id="btn-register">Register</button>
+            <div id="reg-response" class="response-box"></div>
+        </div>
+
+        <!-- Login -->
+        <div id="login" class="panel">
+            <h2>Login</h2>
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" id="login-email" placeholder="you@example.com">
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="login-password" placeholder="Your password">
+            </div>
+            <button class="btn btn-primary" id="btn-login">Login</button>
+            <div id="login-response" class="response-box"></div>
+            <div id="token-display" class="token-display">
+                <div class="label">Your JWT Token (saved automatically)</div>
+                <div id="token-text"></div>
+            </div>
+        </div>
+
+        <!-- Payment -->
+        <div id="payment" class="panel">
+            <h2>Make Payment</h2>
+            <div class="row">
+                <div class="form-group">
+                    <label>Amount</label>
+                    <input type="number" id="pay-amount" placeholder="100.00" step="0.01">
+                </div>
+                <div class="form-group">
+                    <label>Currency</label>
+                    <input type="text" id="pay-currency" placeholder="USD" maxlength="3" value="USD">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Merchant ID</label>
+                <input type="text" id="pay-merchant" placeholder="MERCH001">
+            </div>
+            <button class="btn btn-primary" id="btn-payment">Process Payment</button>
+            <div id="pay-response" class="response-box"></div>
+        </div>
+
+        <!-- History -->
+        <div id="history" class="panel">
+            <h2>Transaction History</h2>
+            <button class="btn btn-secondary" id="btn-history">Refresh</button>
+            <div id="tx-list" class="transactions-list">
+                <div class="empty-state">Click refresh to load your transactions</div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
